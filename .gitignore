@@ -23,11 +23,12 @@ firmware/test/
 firmware/include/
 
 # ========================
-# Node.js (admin web app)
+# Node.js
 # ========================
-admin/web/node_modules/
-admin/web/dist/
-admin/web/.vite/
+node_modules/
+dist/
+.vite/
+package-lock.json
 
 # ========================
 # Python
