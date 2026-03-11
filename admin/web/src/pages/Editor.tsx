@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { Leafer, Rect, Text, Image as LeaferImage } from 'leafer-ui'
+import '@leafer-in/export'
 
 const CANVAS_W = 960
 const CANVAS_H = 360
@@ -80,7 +81,9 @@ export function Editor() {
     setStatus('Exporting...')
     try {
       const result = await app.export('jpg', { quality: 0.85 })
-      const blob = result.data as Blob
+      // Leafer returns a base64 data URL — convert to Blob
+      const res = await fetch(result.data as string)
+      const blob = await res.blob()
       if (action === 'push') {
         await client.uploadFile('/push', blob, 'editor.jpg')
         setStatus('Pushed to display')
