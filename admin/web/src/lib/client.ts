@@ -34,7 +34,7 @@ export class SamansaClient {
 
   async delete(path: string): Promise<void> {
     const res = await fetch(this.url(path), { method: 'DELETE' })
-    if (!res.ok) throw new Error(`DELETE ${path}: ${res.status}`)
+    if (!res.ok && res.status !== 404) throw new Error(`DELETE ${path}: ${res.status}`)
   }
 
   fileUrl(filename: string): string {

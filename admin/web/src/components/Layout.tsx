@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useStore } from '../lib/store'
 
@@ -11,7 +12,15 @@ const links = [
 ]
 
 export function Layout() {
-  const { connected, deviceIp, status } = useStore()
+  const { connected, deviceIp, status, connect } = useStore()
+
+  // Auto-reconnect on app load if we have a saved IP
+  useEffect(() => {
+    if (deviceIp && !connected) {
+      connect(deviceIp)
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div className="flex h-screen bg-gray-950 text-gray-100">

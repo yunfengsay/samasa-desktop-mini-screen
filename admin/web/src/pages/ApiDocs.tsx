@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { useStore } from '../lib/store'
 
 export function ApiDocs() {
   const { deviceIp } = useStore()
   const base = deviceIp ? `http://${deviceIp}` : 'http://<DEVICE_IP>'
+  const [copied, setCopied] = useState(false)
 
   const endpoints = [
     {
@@ -85,9 +87,28 @@ export function ApiDocs() {
     },
   ]
 
+  const copyAll = () => {
+    const lines = [`# Samansa API Documentation\n`, `Base URL: \`${base}\`\n`, `All endpoints support CORS.\n`]
+    for (const ep of endpoints) {
+      lines.push(`## ${ep.method} \`${ep.path}\`\n`)
+      lines.push(`${ep.desc}\n`)
+      lines.push(`### curl\n\`\`\`bash\n${ep.curl}\n\`\`\`\n`)
+      lines.push(`### Python\n\`\`\`python\n${ep.python}\n\`\`\`\n`)
+      lines.push(`### JavaScript\n\`\`\`javascript\n${ep.js}\n\`\`\`\n`)
+    }
+    navigator.clipboard.writeText(lines.join('\n'))
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
   return (
     <div className="max-w-4xl space-y-6">
-      <h2 className="text-2xl font-bold">API Documentation</h2>
+      <div className="flex items-center gap-3">
+        <h2 className="text-2xl font-bold">API Documentation</h2>
+        <button onClick={copyAll} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">
+          {copied ? 'Copied!' : 'Copy All'}
+        </button>
+      </div>
       <p className="text-sm text-gray-400">
         Base URL: <code className="bg-gray-800 px-2 py-0.5 rounded">{base}</code>
         &nbsp;&middot; All endpoints support CORS.

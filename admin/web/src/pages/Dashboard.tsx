@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useStore } from '../lib/store'
 import { usePolling } from '../hooks/usePolling'
 
@@ -7,14 +7,6 @@ export function Dashboard() {
   const [ip, setIp] = useState(deviceIp || '')
   const [connecting, setConnecting] = useState(false)
   const [error, setError] = useState('')
-
-  // Auto-connect on mount if we have a saved IP
-  useEffect(() => {
-    if (deviceIp && !connected) {
-      handleConnect()
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   usePolling(() => fetchStatus(), 3000, connected)
 

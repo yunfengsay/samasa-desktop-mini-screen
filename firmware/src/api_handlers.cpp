@@ -129,6 +129,16 @@ static void handleUpload(WebServer &server) {
 }
 
 static void handleUploadComplete(WebServer &server) {
+    // Auto-add JPEG uploads to slideshow
+    String lower = uploadFilename;
+    lower.toLowerCase();
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+        slideshow.scanAndBuildConfig();
+        slideshow.saveConfig();
+        if (slideshow.getMode() == MODE_IDLE && slideshow.getImageCount() > 0) {
+            slideshow.start(0);
+        }
+    }
     sendCorsText(server, 200, "Upload OK");
 }
 
@@ -165,6 +175,7 @@ static void handleDeleteFile(WebServer &server) {
     if (!filename.startsWith("/")) filename = "/" + filename;
     if (LittleFS.exists(filename)) {
         LittleFS.remove(filename);
+        slideshow.removeImage(filename);
         Serial.printf("[FS] Deleted: %s\n", filename.c_str());
         sendCorsText(server, 200, "Deleted");
     } else {

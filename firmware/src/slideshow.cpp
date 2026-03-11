@@ -250,6 +250,29 @@ void SlideshowEngine::setImages(SlideshowImage *imgs, int count) {
     }
 }
 
+void SlideshowEngine::removeImage(const String &filename) {
+    String target = filename;
+    if (target.startsWith("/")) target = target.substring(1);
+    int found = -1;
+    for (int i = 0; i < _imageCount; i++) {
+        String img = _images[i].filename;
+        if (img.startsWith("/")) img = img.substring(1);
+        if (img == target) { found = i; break; }
+    }
+    if (found < 0) return;
+    // Shift remaining images
+    for (int i = found; i < _imageCount - 1; i++) {
+        _images[i] = _images[i + 1];
+        _images[i].order = i;
+    }
+    _imageCount--;
+    // Fix current index
+    if (_currentIndex >= _imageCount) _currentIndex = _imageCount > 0 ? 0 : 0;
+    if (_imageCount == 0) _mode = MODE_IDLE;
+    saveConfig();
+    Serial.printf("[SS] Removed '%s', %d images remain\n", filename.c_str(), _imageCount);
+}
+
 void SlideshowEngine::setImageInterval(int index, uint32_t ms) {
     if (index >= 0 && index < _imageCount) {
         _images[index].interval_ms = ms;

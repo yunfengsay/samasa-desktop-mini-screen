@@ -67,6 +67,7 @@ public:
     void setPushTimeout(uint32_t ms) { _pushTimeout = ms; }
     void setImages(SlideshowImage *imgs, int count);
     void setImageInterval(int index, uint32_t ms);
+    void removeImage(const String &filename);  // Remove image by name + save config
 
     // Populate JSON status
     void toJson(JsonDocument &doc);
