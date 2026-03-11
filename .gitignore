@@ -1,0 +1,61 @@
+# ========================
+# OS
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# IDE / Editor
+# ========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ========================
+# PlatformIO (firmware)
+# ========================
+firmware/.pio/
+firmware/.vscode/
+firmware/lib/
+firmware/test/
+firmware/include/
+
+# ========================
+# Node.js (admin web app)
+# ========================
+admin/web/node_modules/
+admin/web/dist/
+admin/web/.vite/
+
+# ========================
+# Python
+# ========================
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ========================
+# Secrets / credentials
+# ========================
+.env
+.env.*
+*.pem
+*.key
+
+# ========================
+# Build artifacts
+# ========================
+*.bin
+*.elf
+*.map
+*.o
+*.a
+
+# ========================
+# Claude Code
+# ========================
+.claude/
