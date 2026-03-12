@@ -49,11 +49,9 @@ export function Editor() {
       },
     })
 
-    // Background (not editable)
     app.tree.add(new Rect({ x: 0, y: 0, width: CANVAS_W, height: CANVAS_H, fill: '#1a1a2e' }))
     appRef.current = app
 
-    // Selection listener
     app.editor.on(EditorEvent.SELECT, () => {
       const list = app.editor.list
       if (list.length === 0) {
@@ -72,10 +70,9 @@ export function Editor() {
       }
     })
 
-    // Keyboard shortcuts
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (app.editor.editing) return // inline text editing
+        if (app.editor.editing) return
         const selected = [...app.editor.list]
         if (selected.length === 0) return
         app.editor.cancel()
@@ -97,13 +94,8 @@ export function Editor() {
     const app = appRef.current
     if (!app) return
     const text = new Text({
-      x: CANVAS_W / 2 - 100,
-      y: CANVAS_H / 2 - 20,
-      text: 'New Text',
-      fontSize: 32,
-      fontFamily: 'Arial',
-      fill: '#ffffff',
-      editable: true,
+      x: CANVAS_W / 2 - 100, y: CANVAS_H / 2 - 20,
+      text: 'New Text', fontSize: 32, fontFamily: 'Arial', fill: '#ffffff', editable: true,
     })
     app.tree.add(text)
     app.editor.select(text)
@@ -112,8 +104,7 @@ export function Editor() {
   const addLocalImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !appRef.current) return
-    const url = URL.createObjectURL(file)
-    addImageElement(url)
+    addImageElement(URL.createObjectURL(file))
     e.target.value = ''
   }
 
@@ -125,27 +116,17 @@ export function Editor() {
   const addImageElement = (url: string) => {
     const app = appRef.current
     if (!app) return
-    const img = new LeaferImage({
-      x: 0, y: 0,
-      width: CANVAS_W, height: CANVAS_H,
-      url,
-      editable: true,
-    })
+    const img = new LeaferImage({ x: 0, y: 0, width: CANVAS_W, height: CANVAS_H, url, editable: true })
     app.tree.add(img)
     app.editor.select(img)
-    setStatus('Image added')
   }
 
   const addRect = () => {
     const app = appRef.current
     if (!app) return
     const rect = new Rect({
-      x: CANVAS_W / 2 - 75,
-      y: CANVAS_H / 2 - 50,
-      width: 150, height: 100,
-      fill: '#6366f1',
-      cornerRadius: 8,
-      editable: true,
+      x: CANVAS_W / 2 - 75, y: CANVAS_H / 2 - 50,
+      width: 150, height: 100, fill: '#6366f1', cornerRadius: 8, editable: true,
     })
     app.tree.add(rect)
     app.editor.select(rect)
@@ -187,9 +168,9 @@ export function Editor() {
     } catch (err) {
       setStatus(`Export error: ${err}`)
     }
+    setTimeout(() => setStatus(''), 3000)
   }
 
-  // Device images for the picker
   const deviceImages = files.filter(f => /\.(jpe?g|png)$/i.test(f.name))
 
   if (!connected) {
@@ -197,98 +178,80 @@ export function Editor() {
   }
 
   return (
-    <div className="space-y-3">
-      <h2 className="text-2xl font-bold">Image Editor</h2>
-
-      {/* Toolbar row 1: Add elements */}
-      <div className="flex gap-2 flex-wrap items-center">
-        <label className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm cursor-pointer">
+    <div className="flex flex-col h-full -m-6">
+      {/* Top bar */}
+      <div className="flex items-center gap-2 px-4 py-2 bg-gray-900 border-b border-gray-800 shrink-0 flex-wrap">
+        <label className="px-2.5 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs cursor-pointer">
           + Image
           <input type="file" accept="image/*" onChange={addLocalImage} className="hidden" />
         </label>
-
-        {/* Device image picker */}
         {deviceImages.length > 0 && (
           <select
             onChange={(e) => { if (e.target.value) { addDeviceImage(e.target.value); e.target.value = '' } }}
-            className="bg-gray-700 text-sm rounded px-2 py-1.5 border-0"
+            className="bg-gray-700 text-xs rounded px-2 py-1 border-0"
             defaultValue=""
           >
             <option value="" disabled>+ From Device</option>
             {deviceImages.map(f => <option key={f.name} value={f.name}>{f.name}</option>)}
           </select>
         )}
+        <button onClick={addText} className="px-2.5 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs">+ Text</button>
+        <button onClick={addRect} className="px-2.5 py-1 bg-gray-700 hover:bg-gray-600 rounded text-xs">+ Rect</button>
 
-        <button onClick={addText} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">+ Text</button>
-        <button onClick={addRect} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">+ Rect</button>
-
-        <div className="flex-1" />
-        <button onClick={() => handleExport('push')} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">Push to Display</button>
-        <button onClick={() => handleExport('upload')} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-sm">Upload to Device</button>
-      </div>
-
-      {/* Toolbar row 2: Properties (shown when something selected) */}
-      {sel.count > 0 && (
-        <div className="flex gap-3 flex-wrap items-center bg-gray-900 rounded-lg px-4 py-2 border border-gray-800">
-          <span className="text-xs text-gray-500">{sel.count > 1 ? `${sel.count} selected` : sel.tag}</span>
-
-          {/* Color */}
-          <label className="flex items-center gap-1 text-xs text-gray-400">
-            Fill
-            <input
-              type="color"
-              value={sel.fill || '#ffffff'}
-              onChange={(e) => updateProp('fill', e.target.value)}
-              className="w-7 h-7 bg-transparent border-0 cursor-pointer"
-            />
-          </label>
-
-          {/* Opacity */}
-          <label className="flex items-center gap-1 text-xs text-gray-400">
-            Opacity
-            <input type="range" min={0} max={1} step={0.05} value={sel.opacity}
-              onChange={(e) => updateProp('opacity', Number(e.target.value))}
-              className="w-20" />
-            <span className="w-8 text-right">{Math.round(sel.opacity * 100)}%</span>
-          </label>
-
-          {/* Text-specific props */}
-          {sel.tag === 'Text' && (
-            <>
-              <label className="flex items-center gap-1 text-xs text-gray-400">
-                Size
+        {sel.count > 0 && (
+          <>
+            <div className="w-px h-5 bg-gray-700 mx-1" />
+            <span className="text-[10px] text-gray-500">{sel.count > 1 ? `${sel.count} sel` : sel.tag}</span>
+            <label className="flex items-center gap-1 text-[10px] text-gray-400">
+              <input type="color" value={sel.fill || '#ffffff'} onChange={(e) => updateProp('fill', e.target.value)}
+                className="w-5 h-5 bg-transparent border-0 cursor-pointer rounded" />
+            </label>
+            <label className="flex items-center gap-0.5 text-[10px] text-gray-400">
+              Op
+              <input type="range" min={0} max={1} step={0.05} value={sel.opacity}
+                onChange={(e) => updateProp('opacity', Number(e.target.value))} className="w-14" />
+            </label>
+            {sel.tag === 'Text' && (
+              <>
                 <input type="number" min={8} max={200} value={sel.fontSize}
                   onChange={(e) => updateProp('fontSize', Number(e.target.value))}
-                  className="w-14 bg-gray-800 border border-gray-700 rounded px-1.5 py-0.5 text-xs" />
-              </label>
-              <select value={sel.fontFamily}
-                onChange={(e) => updateProp('fontFamily', e.target.value)}
-                className="bg-gray-800 text-xs rounded px-2 py-1 border border-gray-700">
-                {['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Courier New', 'Verdana', 'Impact'].map(f =>
-                  <option key={f} value={f}>{f}</option>
-                )}
-              </select>
-              <button
-                onClick={() => updateProp('fontWeight', sel.fontWeight === 'bold' ? 'normal' : 'bold')}
-                className={`px-2 py-0.5 rounded text-xs font-bold ${sel.fontWeight === 'bold' ? 'bg-indigo-600' : 'bg-gray-800'}`}
-              >B</button>
-            </>
-          )}
+                  className="w-12 bg-gray-800 border border-gray-700 rounded px-1 py-0.5 text-[10px]" />
+                <select value={sel.fontFamily} onChange={(e) => updateProp('fontFamily', e.target.value)}
+                  className="bg-gray-800 text-[10px] rounded px-1 py-0.5 border border-gray-700">
+                  {['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Courier New', 'Verdana', 'Impact'].map(f =>
+                    <option key={f} value={f}>{f}</option>
+                  )}
+                </select>
+                <button onClick={() => updateProp('fontWeight', sel.fontWeight === 'bold' ? 'normal' : 'bold')}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${sel.fontWeight === 'bold' ? 'bg-indigo-600' : 'bg-gray-800'}`}>B</button>
+              </>
+            )}
+            <button onClick={deleteSelected} className="px-1.5 py-0.5 text-red-400 hover:text-red-300 text-[10px]">Del</button>
+          </>
+        )}
 
-          <div className="flex-1" />
-          <button onClick={deleteSelected} className="px-2 py-1 text-red-400 hover:text-red-300 text-xs">Delete</button>
-        </div>
-      )}
-
-      {/* Canvas */}
-      <div className="bg-gray-900 rounded-lg border border-gray-800 p-4 overflow-auto">
-        <div ref={containerRef} style={{ width: CANVAS_W, height: CANVAS_H }} className="border border-gray-700" />
+        <div className="flex-1" />
+        {status && <span className="text-[10px] text-gray-500">{status}</span>}
+        <button onClick={() => handleExport('push')} className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 rounded text-xs">Push</button>
+        <button onClick={() => handleExport('upload')} className="px-2.5 py-1 bg-green-600 hover:bg-green-700 rounded text-xs">Upload</button>
       </div>
 
-      {status && <p className="text-sm text-gray-400">{status}</p>}
-      <p className="text-xs text-gray-600">
-        {CANVAS_W}x{CANVAS_H} &middot; Double-click text to edit inline &middot; Delete/Backspace to remove &middot; Drag corners to resize
-      </p>
+      {/* Canvas area */}
+      <div className="flex-1 flex items-center justify-center bg-gray-950 min-h-0 overflow-hidden">
+        <div
+          ref={containerRef}
+          style={{
+            width: CANVAS_W,
+            height: CANVAS_H,
+            boxShadow: '0 0 0 1px rgba(99,102,241,0.3), 0 4px 24px rgba(0,0,0,0.5)',
+          }}
+        />
+      </div>
+
+      {/* Footer hint */}
+      <div className="px-4 py-1 text-[10px] text-gray-600 bg-gray-900 border-t border-gray-800 shrink-0">
+        {CANVAS_W}x{CANVAS_H} &middot; Double-click text to edit &middot; Del to remove &middot; Drag corners to resize/rotate
+      </div>
     </div>
   )
 }
